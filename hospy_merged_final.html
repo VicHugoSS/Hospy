@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hospy - Gerenciamento de Hotéis</title>
+<style>
+*{box-sizing:border-box;}
+body{margin:0;font-family:'Poppins',sans-serif;background-color:#0d1b2a;color:#f4d35e;}
+header{position:relative;display:flex;justify-content:space-between;align-items:center;padding:15px 40px;background-color:#14213d;box-shadow:0 2px 10px rgba(0,0,0,0.3);}
+.logo{display:flex;align-items:center;}
+.logo img{height:45px;margin-right:10px;}
+nav{display:flex;gap:25px;}
+nav button{padding:0;border:0;background:none;color:#f4d35e;font:inherit;font-weight:500;cursor:pointer;transition:color .3s;}
+nav button:hover,nav button:focus-visible{color:#fff;}
+.menu-icon{display:none;border:0;background:none;color:#f4d35e;font-size:26px;cursor:pointer;}
+.page{display:none;padding:40px;}
+#home{display:block;}
+main{display:flex;justify-content:space-around;align-items:center;gap:40px;padding:60px;}
+main img{width:45%;height:auto;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.5);}
+.description{width:45%;font-size:1.2em;line-height:1.6em;color:#f4f1de;}
+footer{text-align:center;padding:20px;background:#14213d;color:#f4d35e;font-size:.9em;}
+.hotel-card{display:flex;align-items:center;gap:28px;background:#14213d;padding:20px;border-radius:12px;margin-bottom:40px;box-shadow:0 4px 15px rgba(0,0,0,.4);}
+.hotel-card img{width:42%;max-width:420px;height:auto;border-radius:10px;}
+.hotel-info{flex:1;min-width:0;}
+.hotel-card h3{margin:0;color:#f4d35e;}
+.hotel-card p{margin:5px 0;color:#f4f1de;}
+#localizacao ul{list-style:none;padding:0;}
+#localizacao li{background:#1b263b;padding:15px;border-radius:10px;margin-bottom:12px;font-size:1.2em;box-shadow:0 4px 12px rgba(0,0,0,.4);}
+.valor-card{background:#0d1b2a;border-left:5px solid #f4d35e;padding:15px;margin-bottom:20px;border-radius:10px;box-shadow:0 3px 12px rgba(0,0,0,.4);}
+.valor-input{margin-top:25px;padding:12px;width:250px;max-width:100%;border-radius:10px;border:none;}
+#perfilModal{position:fixed;inset:0;background-color:rgba(20,33,61,0.7);display:none;z-index:2;overflow-y:auto;}
+#perfilBox{position:relative;background:#14213d;width:350px;max-width:calc(100% - 32px);margin:120px auto 32px;padding:25px;border-radius:12px;text-align:center;}
+#perfilBox img{width:80px;opacity:.7;margin-bottom:15px;}
+#perfilBox div{margin:12px 0;padding:10px;background:#0d1b2a;border-radius:8px;}
+.close-button{position:absolute;top:8px;right:12px;border:0;background:none;color:#f4d35e;font-size:24px;cursor:pointer;}
+@media(max-width:760px){
+ header{padding:12px 18px;}
+ .logo h1{font-size:1.5rem;}
+ .menu-icon{display:block;}
+ nav{display:none;position:absolute;top:100%;right:0;left:0;z-index:1;flex-direction:column;gap:0;padding:8px 18px 16px;background:#14213d;box-shadow:0 8px 12px rgba(0,0,0,.3);}
+ nav.is-open{display:flex;}
+ nav button{width:100%;padding:12px 0;text-align:left;}
+ .page{padding:24px 18px;}
+ main{flex-direction:column;gap:18px;padding:0;}
+ main img,.description{width:100%;}
+ .description{font-size:1rem;}
+ .hotel-card{flex-direction:column;align-items:stretch;gap:16px;padding:16px;margin-bottom:20px;}
+ .hotel-card img{width:100%;max-width:none;}
+ #localizacao li{font-size:1rem;}
+ #perfilBox{margin-top:32px;}
+}
+</style>
+
+<script>
+function openPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.style.display='none');
+ document.getElementById(id).style.display='block';
+ closeMenu();
+}
+function toggleMenu(){
+ const nav=document.getElementById('mainNav');
+ const aberto=nav.classList.toggle('is-open');
+ const botao=document.getElementById('menuButton');
+ botao.setAttribute('aria-expanded',String(aberto));
+ botao.setAttribute('aria-label',aberto?'Fechar menu':'Abrir menu');
+}
+function closeMenu(){
+ document.getElementById('mainNav').classList.remove('is-open');
+ const botao=document.getElementById('menuButton');
+ botao.setAttribute('aria-expanded','false');
+ botao.setAttribute('aria-label','Abrir menu');
+}
+let focoAntesDoPerfil;
+function openPerfil(){
+ closeMenu();
+ focoAntesDoPerfil=document.activeElement;
+ document.getElementById('perfilModal').style.display='block';
+ document.getElementById('closePerfilButton').focus();
+}
+function closePerfil(){
+ const modal=document.getElementById('perfilModal');
+ if(modal.style.display==='none')return;
+ modal.style.display='none';
+ focoAntesDoPerfil?.focus();
+}
+function filtrarValores(valor){
+ const cards=document.querySelectorAll('.valor-card');
+ cards.forEach(card=>card.hidden=valor!=='' && Number(card.dataset.valor)>Number(valor));
+ document.getElementById('semResultados').hidden=[...cards].some(card=>!card.hidden);
+}
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'){closePerfil();closeMenu();}
+ if(event.key==='Tab' && document.getElementById('perfilModal').style.display==='block'){
+  event.preventDefault();
+  document.getElementById('closePerfilButton').focus();
+ }
+});
+</script>
+</head>
+
+<body>
+<header>
+    <div class="logo">
+        <img src="Hospy.png.jpeg" alt="Logotipo da Hospy"><h1>Hospy</h1>
+    </div>
+    <nav id="mainNav" aria-label="Navegação principal">
+        <button type="button" onclick="openPage('home')">Início</button>
+        <button type="button" onclick="openPage('hoteis')">Hotéis</button>
+        <button type="button" onclick="openPage('localizacao')">Localização</button>
+        <button type="button" onclick="openPage('valores')">Valores</button>
+        <button type="button" onclick="openPerfil()">Perfil</button>
+    </nav>
+    <button type="button" id="menuButton" class="menu-icon" aria-label="Abrir menu" aria-controls="mainNav" aria-expanded="false" onclick="toggleMenu()">&#9776;</button>
+</header>
+
+<div class="page" id="home">
+    <main>
+        <img src="Hotel.png.jpeg" alt="Hotel apresentado pela Hospy">
+        <div class="description">
+            <h2>Bem-vindo à Hospy</h2>
+             <p>Hospy é uma plataforma moderna de gerenciamento de hotéis, criada para oferecer praticidade, eficiência e controle completo das suas hospedagens. Com uma interface intuitiva e recursos avançados, você pode administrar reservas, monitorar ocupações, acompanhar valores e gerenciar localizações em um só lugar.</p>
+            <p>Nosso objetivo é facilitar a gestão hoteleira com elegância e tecnologia, mantendo o foco na experiência do cliente e na eficiência operacional.</p>
+
+        </div>
+    </main>
+</div>
+
+<div class="page" id="hoteis">
+<h2>Hotéis Disponíveis</h2>
+<div class="hotel-card"><img src="hotel_1.jpg" alt="Hotel Estrela Dourada" loading="lazy"><div class="hotel-info"><h3>Hotel Estrela Dourada</h3><p>Av. Paulista — São Paulo</p><p>Conforto, luxo e localização privilegiada.</p></div></div>
+<div class="hotel-card"><img src="hotel_2.jpg" alt="Grand Palace Hotel" loading="lazy"><div class="hotel-info"><h3>Grand Palace Hotel</h3><p>Copacabana — Rio de Janeiro</p><p>Vista para o mar e serviços exclusivos.</p></div></div>
+<div class="hotel-card"><img src="hotel_3.jpg" alt="Hotel Minas Lux" loading="lazy"><div class="hotel-info"><h3>Hotel Minas Lux</h3><p>Belo Horizonte — Minas Gerais</p><p>Aconchego e gastronomia premiada.</p></div></div>
+</div>
+
+<div class="page" id="localizacao">
+<h2>Localizações</h2>
+<ul>
+<li>São Paulo — Capital e interior</li>
+<li>Rio de Janeiro — Região metropolitana e praias</li>
+<li>Minas Gerais — Belo Horizonte e cidades históricas</li>
+<li>Paraná — Curitiba e litoral</li>
+<li>Santa Catarina — Florianópolis e serra</li>
+</ul>
+</div>
+
+<div class="page" id="valores">
+<h2>Valores</h2>
+<div class="valor-card" data-valor="980"><strong>Grand Palace Hotel</strong><br>R$ 980</div>
+<div class="valor-card" data-valor="750"><strong>Resort Paraíso Azul</strong><br>R$ 750</div>
+<div class="valor-card" data-valor="520"><strong>Hotel Estrela Dourada</strong><br>R$ 520</div>
+<div class="valor-card" data-valor="390"><strong>Hotel Minas Lux</strong><br>R$ 390</div>
+<h3>Filtrar por valor máximo:</h3>
+<input type="number" class="valor-input" min="0" inputmode="numeric" aria-label="Valor máximo" placeholder="Digite o valor desejado" oninput="filtrarValores(this.value)">
+<p id="semResultados" hidden>Nenhum hotel encontrado para esse valor.</p>
+</div>
+
+<div id="perfilModal" role="dialog" aria-modal="true" aria-label="Perfil" onclick="closePerfil()">
+<div id="perfilBox" onclick="event.stopPropagation()">
+<button type="button" id="closePerfilButton" class="close-button" aria-label="Fechar perfil" onclick="closePerfil()">&times;</button>
+<img src="https://cdn-icons-png.flaticon.com/512/847/847969.png" alt="Ícone de perfil">
+<div>Endereço</div><div>Configurações</div><div>Ajuda</div><div>Contato</div><div>Sair</div>
+</div>
+</div>
+
+<footer><p>© 2025 Hospy - Sistema de Gerenciamento de Hotéis</p></footer>
+
+</body>
+</html>
